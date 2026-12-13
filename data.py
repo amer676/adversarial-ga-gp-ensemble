@@ -13,13 +13,13 @@ def load():
     return train_test_split(X, y, test_size=0.3, random_state=SEED, stratify=y)
 
 
-def pick_attack_samples(model, X_test, y_test, n_ga=30, n_gp_train=30, n_gp_test=30):
-    """Fixed set of correctly-classified test samples, shared by all attacks."""
+def pick_attack_samples(models, X_test, y_test, n_eval=50, n_evolve=50):
+    """Two disjoint, fixed sets of test images that ALL given models classify correctly.
+
+    eval:   the images every attack is scored on (GA, GP and random noise alike)
+    evolve: images used only to evolve the GP program
+    """
     rng = np.random.default_rng(SEED)
-    idx = np.where(model.predict(X_test) == y_test)[0]
-    idx = rng.permutation(idx)[: n_ga + n_gp_train + n_gp_test]
-    return {
-        "ga": idx[:n_ga],
-        "gp_train": idx[n_ga : n_ga + n_gp_train],
-        "gp_test": idx[n_ga + n_gp_train :],
-    }
+    ok = np.all([m.predict(X_test) == y_test for m in models], axis=0)
+    idx = rng.permutation(np.where(ok)[0])
+    return {"eval": idx[:n_eval], "evolve": idx[n_eval : n_eval + n_evolve]}

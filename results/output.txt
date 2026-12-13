@@ -1,0 +1,35 @@
+Clean accuracy (full test set)
+  baseline     0.978
+  ensemble     0.983
+  member mlp   0.978
+  member lr    0.967
+  member svc   0.989
+  member rf    0.965
+
+Attacks (50 shared eval images, mean of 5 seeds)
+  Random vs baseline   adv_acc=0.87 ASR=0.13+-0.04 Linf=0.200 L2=1.29 queries=0 sec=0.0
+  GA vs baseline       adv_acc=0.00 ASR=1.00+-0.00 Linf=0.199 L2=0.87 queries=14488 sec=0.3
+  GP vs baseline       adv_acc=0.70 ASR=0.30+-0.04 Linf=0.200 L2=1.48 queries=31500 sec=0.1
+  Random vs ensemble   adv_acc=0.93 ASR=0.07+-0.05 Linf=0.200 L2=1.29 queries=0 sec=0.0
+  GA vs ensemble       adv_acc=0.06 ASR=0.94+-0.00 Linf=0.199 L2=0.90 queries=25872 sec=8.1
+  GP vs ensemble       adv_acc=0.88 ASR=0.12+-0.03 Linf=0.200 L2=1.49 queries=31500 sec=8.5
+  Random vs lr         adv_acc=0.95 ASR=0.05+-0.04 Linf=0.200 L2=1.29 queries=0 sec=0.0
+  GA vs lr             adv_acc=0.04 ASR=0.96+-0.00 Linf=0.199 L2=0.90 queries=22344 sec=0.8
+  GP vs lr             adv_acc=0.88 ASR=0.12+-0.03 Linf=0.200 L2=1.32 queries=31500 sec=0.1
+  Random vs svc        adv_acc=0.98 ASR=0.02+-0.02 Linf=0.200 L2=1.29 queries=0 sec=0.0
+  GA vs svc            adv_acc=0.52 ASR=0.48+-0.02 Linf=0.199 L2=0.95 queries=33288 sec=2.9
+  GP vs svc            adv_acc=0.94 ASR=0.06+-0.02 Linf=0.200 L2=1.48 queries=31500 sec=1.9
+  Random vs rf         adv_acc=0.89 ASR=0.11+-0.04 Linf=0.200 L2=1.29 queries=0 sec=0.0
+  GA vs rf             adv_acc=0.04 ASR=0.96+-0.01 Linf=0.198 L2=0.82 queries=15552 sec=4.5
+  GP vs rf             adv_acc=0.64 ASR=0.36+-0.04 Linf=0.200 L2=1.42 queries=31500 sec=8.0
+
+Transfer ASR (crafted on baseline)
+  GA: baseline=1.00  ensemble=0.17  lr=0.21  svc=0.02  rf=0.25
+  GP: baseline=0.30  ensemble=0.15  lr=0.10  svc=0.03  rf=0.19
+
+Best GP programs
+  vs baseline: invert(shift_d(shift_r(blend(noise2, shift_d(noise1)))))  (size 7, ASR evolve 0.42, eval 0.36)
+  vs ensemble: shift_u(shift_l(shift_u(shift_l(brighten(X)))))  (size 6, ASR evolve 0.20, eval 0.10)
+  vs lr: invert(shift_d(shift_r(blend(shift_d(X), blend(X, max(noise0, X))))))  (size 11, ASR evolve 0.20, eval 0.16)
+  vs svc: shift_d(shift_d(noise0))  (size 3, ASR evolve 0.10, eval 0.06)
+  vs rf: invert(max(shift_r(noise0), shift_u(noise2)))  (size 6, ASR evolve 0.44, eval 0.36)

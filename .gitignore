@@ -1,5 +1,5 @@
 .remember/
 __pycache__/
 *.pdf
-examples.png
 .DS_Store
+.venv/

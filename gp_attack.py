@@ -1,17 +1,18 @@
 """Part 3: GP attack - evolve an image-transformation program (tree).
 
-Terminals: X (the input image), small constant noise patterns.
+Terminals: X (the input image), noise0..2 (fixed random 8x8 patterns).
 Functions (8x8 image ops): shift_l, shift_r, shift_u, shift_d, blur, invert,
                            brighten, blend(a, b), max(a, b).
 Output is projected back into the EPS ball around X, so the limit is respected.
-Fitness: attack success rate over GP-train images - SIZE_PEN * tree_size.
+Fitness: attack success rate over the evolve images - SIZE_PEN * tree_size.
+Size limit: initial depth <= MAX_DEPTH, and offspring above MAX_SIZE nodes are rejected.
 Selection: tournament   Crossover: subtree swap   Mutation: subtree replace.
 """
 import numpy as np
 
 from data import EPS, SEED
 
-POP, GENS, MAX_DEPTH, SIZE_PEN = 30, 20, 4, 0.002
+POP, GENS, MAX_DEPTH, MAX_SIZE, SIZE_PEN = 30, 20, 4, 25, 0.002
 
 
 def _img(a):
@@ -88,11 +89,11 @@ def fitness(model, tree, X, y):
     return (model.predict_proba(apply(tree, X)).argmax(1) != y).mean() - SIZE_PEN * size(tree)
 
 
-def evolve(model, X, y, rng=None):
-    rng = rng or np.random.default_rng(SEED)
-    pop = [random_tree(rng) for _ in range(POP)]
+def evolve(model, X, y, rng):
+    pop, history = [random_tree(rng) for _ in range(POP)], []
     for _ in range(GENS):
         fit = [fitness(model, t, X, y) for t in pop]
+        history.append(float(max(fit)))
         nxt = [pop[int(np.argmax(fit))]]
         while len(nxt) < POP:
             a, b = (pop[max(rng.choice(POP, 3), key=lambda i: fit[i])] for _ in range(2))
@@ -103,7 +104,9 @@ def evolve(model, X, y, rng=None):
             if rng.random() < 0.2:  # subtree mutation
                 pa, _ = list(_subtrees(a))[rng.integers(size(a))]
                 a = _replace(a, pa, random_tree(rng, MAX_DEPTH - 2))
-            nxt.append(a)
+            if size(a) <= MAX_SIZE:
+                nxt.append(a)
         pop = nxt
     fit = [fitness(model, t, X, y) for t in pop]
-    return pop[int(np.argmax(fit))]
+    history.append(float(max(fit)))
+    return pop[int(np.argmax(fit))], history
